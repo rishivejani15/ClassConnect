@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../services/gemini_quiz_service.dart';
+import '../../../widgets/cc_breadcrumb_bar.dart';
 
 class QuizDetailScreen extends StatefulWidget {
   final String classId;
@@ -8,6 +9,7 @@ class QuizDetailScreen extends StatefulWidget {
   final String conceptName; // chapter name
   final int order;
   final List<String> chapterConcepts;
+  final String? className;
 
   const QuizDetailScreen({
     super.key,
@@ -16,6 +18,7 @@ class QuizDetailScreen extends StatefulWidget {
     required this.conceptName,
     required this.order,
     required this.chapterConcepts,
+    this.className,
   });
 
   @override
@@ -169,6 +172,395 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.of(context).size.width >= 800;
+
+    if (isDesktop) {
+      return _buildDesktopLayout();
+    }
+
+    return _buildMobileLayout();
+  }
+
+  Widget _buildDesktopLayout() {
+    final currentClassName = widget.className ?? 'Class';
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: Column(
+        children: [
+          CCBreadcrumbBar(
+            items: [
+              BreadcrumbItem(
+                label: 'Classes',
+                onTap: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              ),
+              BreadcrumbItem(
+                label: currentClassName,
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.pop(context);
+                },
+              ),
+              BreadcrumbItem(
+                label: 'Quizzes',
+                onTap: () => Navigator.pop(context),
+              ),
+              BreadcrumbItem(
+                label: widget.conceptName,
+              ),
+            ],
+            actions: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: isPublished
+                      ? const Color(0xFF10B981).withValues(alpha: 0.1)
+                      : const Color(0xFF64748B).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: isPublished ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      isPublished ? 'Published' : 'Draft',
+                      style: TextStyle(
+                        color: isPublished ? const Color(0xFF10B981) : const Color(0xFF64748B),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Expanded(
+            child: _buildDesktopContent(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopContent() {
+    return Column(
+      children: [
+        _buildDesktopActionBar(),
+        if (isPublished)
+          Container(
+            width: double.infinity,
+            color: Colors.green.withValues(alpha: 0.1),
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              "This quiz is live. Changes are disabled to maintain integrity.",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.green.shade700, fontSize: 13, fontWeight: FontWeight.w500),
+            ),
+          ),
+        Expanded(
+          child: _buildDesktopQuestionsList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopActionBar() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF3B82F6).withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              widget.conceptName,
+              style: const TextStyle(
+                color: Color(0xFF1E293B),
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 16),
+          ElevatedButton.icon(
+            onPressed: loading || isPublished ? null : generateQuiz,
+            icon: loading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CcLoadingAnimation(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.auto_fix_high, color: Colors.white),
+            label: Text(loading ? "Generating..." : "Generate AI Quiz"),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF3B82F6),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          OutlinedButton.icon(
+            onPressed: isPublished ? null : publishQuiz,
+            icon: Icon(
+              Icons.publish,
+              color: isPublished
+                  ? const Color(0xFF94A3B8)
+                  : const Color(0xFF3B82F6),
+            ),
+            label: Text(
+              isPublished ? "Published" : "Publish",
+              style: TextStyle(
+                color: isPublished
+                    ? const Color(0xFF94A3B8)
+                    : const Color(0xFF3B82F6),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              side: BorderSide(
+                color: isPublished
+                    ? const Color(0xFFE2E8F0)
+                    : const Color(0xFF3B82F6),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopQuestionsList() {
+    return StreamBuilder<QuerySnapshot>(
+      stream: quizRef.orderBy('order').snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: CcLoadingAnimation(color: Color(0xFF3B82F6)),
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(32),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.quiz_outlined,
+                    size: 72,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  "No questions generated yet",
+                  style: TextStyle(
+                    color: const Color(0xFF1E293B),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  "Tap 'Generate AI Quiz' to start",
+                  style: TextStyle(
+                    color: const Color(0xFF64748B),
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final questions = snapshot.data!.docs;
+
+        return ListView.builder(
+          padding: const EdgeInsets.all(40),
+          itemCount: questions.length,
+          itemBuilder: (context, index) {
+            final q = questions[index].data() as Map<String, dynamic>;
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF3B82F6).withValues(alpha: 0.06),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            "${index + 1}",
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            q['question'],
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E293B),
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: q['difficulty'] == 'easy'
+                                ? const Color(0xFFDCFCE7)
+                                : q['difficulty'] == 'medium'
+                                ? const Color(0xFFFFEDD5)
+                                : const Color(0xFFFEE2E2),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: q['difficulty'] == 'easy'
+                                  ? const Color(0xFF86EFAC)
+                                  : q['difficulty'] == 'medium'
+                                  ? const Color(0xFFFBBF24)
+                                  : const Color(0xFFFCA5A5),
+                            ),
+                          ),
+                          child: Text(
+                            q['difficulty'].toString().toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: q['difficulty'] == 'easy'
+                                  ? const Color(0xFF166534)
+                                  : q['difficulty'] == 'medium'
+                                  ? const Color(0xFFB45309)
+                                  : const Color(0xFFB91C1C),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const Divider(color: Color(0xFFE2E8F0)),
+                    const SizedBox(height: 16),
+
+                    ...List<String>.from(q['options']).map((opt) {
+                      final isCorrect = opt == q['correctAnswer'];
+                      return Container(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 16,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isCorrect
+                              ? const Color(0xFFDCFCE7)
+                              : const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isCorrect
+                                ? const Color(0xFF86EFAC)
+                                : const Color(0xFFE2E8F0),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isCorrect
+                                  ? Icons.check_circle
+                                  : Icons.circle_outlined,
+                              size: 18,
+                              color: isCorrect
+                                  ? const Color(0xFF166534)
+                                  : const Color(0xFF94A3B8),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                opt,
+                                style: TextStyle(
+                                  color: isCorrect
+                                      ? const Color(0xFF0F172A)
+                                      : const Color(0xFF64748B),
+                                  fontWeight: isCorrect
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildMobileLayout() {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8FF),
       appBar: AppBar(
@@ -189,7 +581,7 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
               margin: const EdgeInsets.only(right: 16),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.2),
+                color: Colors.green.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: Colors.green),
               ),
@@ -212,14 +604,13 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
       ),
       body: Column(
         children: [
-          /// 🔹 ACTION BAR
           Container(
             padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
             decoration: BoxDecoration(
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF2E6BFF).withOpacity(0.06),
+                  color: const Color(0xFF2E6BFF).withValues(alpha: 0.06),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -286,20 +677,17 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
               ],
             ),
           ),
-
           if (isPublished)
             Container(
               width: double.infinity,
-              color: Colors.green.withOpacity(0.1),
+              color: Colors.green.withValues(alpha: 0.1),
               padding: const EdgeInsets.all(8),
               child: const Text(
                 "This quiz is live. Changes are disabled to maintain integrity.",
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF2E6BFF), fontSize: 12),
+                style: TextStyle(color: Color(0xFF2E6BFF), fontSize: 12),
               ),
             ),
-
-          /// 🔹 QUESTIONS LIST
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: quizRef.orderBy('order').snapshots(),
@@ -309,7 +697,6 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
                     child: CircularProgressIndicator(color: Color(0xFF2E6BFF)),
                   );
                 }
-
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                   return Center(
                     child: Column(
@@ -318,7 +705,7 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
                         Icon(
                           Icons.quiz_outlined,
                           size: 64,
-                          color: const Color(0xFF2E6BFF).withOpacity(0.15),
+                          color: const Color(0xFF2E6BFF).withValues(alpha: 0.15),
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -340,15 +727,12 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
                     ),
                   );
                 }
-
                 final questions = snapshot.data!.docs;
-
                 return ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: questions.length,
                   itemBuilder: (context, index) {
                     final q = questions[index].data() as Map<String, dynamic>;
-
                     return Container(
                       margin: const EdgeInsets.only(bottom: 20),
                       decoration: BoxDecoration(
@@ -357,7 +741,7 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
                         border: Border.all(color: const Color(0x1A2E6BFF)),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF2E6BFF).withOpacity(0.06),
+                            color: const Color(0xFF2E6BFF).withValues(alpha: 0.06),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -374,9 +758,7 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(
-                                      0xFF2E6BFF,
-                                    ).withOpacity(0.1),
+                                    color: const Color(0xFF2E6BFF).withValues(alpha: 0.1),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Text(
@@ -438,7 +820,6 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
                             const SizedBox(height: 16),
                             const Divider(color: Color(0x1A2E6BFF)),
                             const SizedBox(height: 16),
-
                             ...List<String>.from(q['options']).map((opt) {
                               final isCorrect = opt == q['correctAnswer'];
                               return Container(
