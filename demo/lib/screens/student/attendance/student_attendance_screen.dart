@@ -3,41 +3,63 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../services/attendance_service.dart';
 import '../../../utils/date_utils.dart';
-import '../../../utils/attendance_calculator.dart';
+import 'package:demo/widgets/cc_breadcrumb_bar.dart';
 
 class StudentAttendanceScreen extends StatelessWidget {
   final String classId;
+  final String? className;
 
-  const StudentAttendanceScreen({super.key, required this.classId});
+  const StudentAttendanceScreen({
+    super.key,
+    required this.classId,
+    this.className,
+  });
 
   String get studentId => FirebaseAuth.instance.currentUser!.uid;
 
   @override
   Widget build(BuildContext context) {
-    final attendanceService = AttendanceService();
-
+    final classTitle = className ?? 'Class';
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F8FF),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF4F8FF),
-        title: const Text(
-          'My Attendance',
-          style: TextStyle(color: Color(0xFF0D1B3D)),
-        ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF0D1B3D),
+      backgroundColor: _bg,
+      body: Column(
+        children: [
+          CCBreadcrumbBar(
+            items: [
+              BreadcrumbItem(
+                label: 'Classes',
+                icon: Icons.school_rounded,
+                onTap: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              ),
+              BreadcrumbItem(
+                label: classTitle,
+                onTap: () => Navigator.pop(context),
+              ),
+              const BreadcrumbItem(label: 'Attendance'),
+            ],
           ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        centerTitle: true,
-      ),
-      body: FutureBuilder(
-        future: _loadWeeklyAttendance(attendanceService),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: FutureBuilder<Map<String, dynamic>>(
+                  future: _loadAttendanceDashboard(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CcLoadingAnimation(color: _primary));
+                    }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Failed to load attendance. Please try again.',
+                  style: const TextStyle(color: _textSecondary),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
           }
 
           final data = snapshot.data!;
@@ -57,8 +79,13 @@ class StudentAttendanceScreen extends StatelessWidget {
           );
         },
       ),
-    );
-  }
+    ),
+  ),
+),
+],
+),
+);
+}
 
   Map<String, dynamic> _calculateWeeklySummary(
     List<QueryDocumentSnapshot> docs,
