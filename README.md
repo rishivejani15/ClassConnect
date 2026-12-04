@@ -1,382 +1,345 @@
-# Class Connect
+<p align="center">
+  <img src="https://github.com/rishivejani15/ClassConnect/blob/main/demo/assets/icons/logo.png" alt="ClassConnect Logo" width="120" />
+</p>
 
-### Adaptive Mastery & Engagement Platform (AMEP)
+<h1 align="center">ClassConnect</h1>
+<p align="center"><strong>Beyond grades. Towards mastery.</strong></p>
+<p align="center">An Adaptive Mastery &amp; Engagement Platform (AMEP) connecting project-based learning, AI-assisted assessment, and educational insights in one unified ecosystem.</p>
 
-Class Connect is a modern, data-driven ed-tech platform designed to support Project-Based Learning (PBL) with structured workflows, real-time engagement tracking, and personalized mastery progression. The platform bridges the gap between traditional classroom teaching and adaptive, student-centric learning.
+<p align="center">
+  <a href="https://class-connect-web.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-Try_ClassConnect-6366f1?style=for-the-badge" alt="Live Demo" /></a>
+  <a href="https://github.com/rishivejani15/ClassConnect/stargazers"><img src="https://img.shields.io/github/stars/rishivejani15/ClassConnect?style=for-the-badge&color=yellow" alt="GitHub Stars" /></a>
+  <a href="https://github.com/rishivejani15/ClassConnect/commits/main"><img src="https://img.shields.io/github/last-commit/rishivejani15/ClassConnect?style=for-the-badge" alt="Last Commit" /></a>
+  <a href="https://github.com/rishivejani15/ClassConnect/releases"><img src="https://img.shields.io/github/v/release/rishivejani15/ClassConnect?style=for-the-badge" alt="Release" /></a>
+</p>
+<p align="center">
+  <a href="#quick-start">Quick Start</a> • <a href="#features">Features</a> • <a href="#product-promo">Product Promo</a> • <a href="#architecture">Architecture</a> • <a href="#technology-stack">Tech Stack</a> • <a href="#build--release">Build &amp; Release</a> • <a href="#contributing">Contributing</a>
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" />
+  <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black" alt="Firebase" />
+  <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+</p>
+
+---
+
+## Why ClassConnect?
+
+Grades tell us how a student performed. They don't always tell us what a student understands, where they struggle, or what they should learn next.
+
+Teachers juggle projects, assessments, attendance and progress across fragmented tools. Students need structured guidance, parents need meaningful visibility, and institutions need actionable insights.
+
+**ClassConnect** brings these workflows together through structured project-based learning (PBL), AI-assisted evaluation, and role-specific dashboards. Its goal is to support personalized, mastery-driven education while reducing manual work for educators.
+
+---
+
+## Product Promo
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=zOAixLHb2so">
+    <img src="https://img.youtube.com/vi/zOAixLHb2so/hqdefault.jpg" alt="ClassConnect Product Promo" width="640" />
+  </a>
+</p>
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=zOAixLHb2so"><strong>▶ Watch the product demo on YouTube</strong></a> •
+  <a href="https://class-connect-web.vercel.app/">Explore ClassConnect</a>
+</p>
+
+---
+
+## Features
+
+### For Students
+
+- **Project-Based Learning:** Browse PBL collections, select mini-projects, and complete step-by-step tasks.
+- **Multimedia Submissions:** Submit work through links, files and images.
+- **Personal Progress:** Monitor project completion and learning progress.
+- **AI-Assisted Quizzes:** Receive feedback on quiz responses.
+- **Learning Assistant:** Ask questions and explore explanations with chatbot assistance.
+- **Community Learning:** Participate in discussions and Q&A.
+
+### For Teachers
+
+- **Class Management:** Create classes, upload syllabi, and manage enrolled students.
+- **AI-Assisted PBL Generation:** Generate project ideas and structured learning activities from syllabus content.
+- **Mini-Project Workflows:** Define projects, steps, and submissions.
+- **Real-Time Tracking:** Monitor completion, engagement and submission status.
+- **Assessment Tools:** Generate quizzes and evaluate responses with AI assistance.
+- **Workload Insights:** Review workload and productivity analytics.
+
+### For Parents
+
+- Review attendance analytics, assignment results and quiz performance.
+- Follow academic progress and access class and teacher information.
+
+### For Administrators
+
+- **Institution Overview:** Monitor classes, teachers and students in one dashboard.
+- **Learning Analytics:** Explore quiz trends and weak concepts.
+- **Workload Analytics:** Understand teacher workload distribution.
+- **Engagement Insights:** Review community participation and attendance patterns.
 
 ---
 
 ## Quick Start
 
-**View Application Demo:** [class-connect-web.vercel.app](https://class-connect-web.vercel.app/)
+### Live Demo
+
+Explore the hosted web dashboard: **[class-connect-web.vercel.app](https://class-connect-web.vercel.app/)**.
+
+### Prerequisites
+
+- Flutter SDK with Dart 3.10.4 or later within the 3.x range.
+- Node.js 22.12+ (or another supported Node.js version for Vite 7), and npm.
+- A Firebase project and Firebase CLI.
+- Android Studio or a supported Flutter development environment.
+- API credentials for configured AI and storage services.
+
+### Clone the Repository
+
+```sh
+git clone https://github.com/rishivejani15/ClassConnect.git
+cd ClassConnect
+```
+
+### Run the Flutter Application
+
+```sh
+cd demo
+flutter pub get
+```
+
+Create `demo/.env` with development credentials (see [Configuration](#configuration)). Configure Firebase for your target platform, then run:
+
+```sh
+flutter run
+```
+
+### Run the Web Dashboard
+
+From the repository root:
+
+```sh
+cd dasboard-web
+npm install
+npm run dev
+```
+
+Configure Firebase in `src/firebase/firebase.ts`. The directory name `dasboard-web` follows the repository's existing spelling.
 
 ---
 
-## Problem Statement
+## Architecture
 
-Modern classrooms face several challenges:
+```mermaid
+flowchart LR
+    S[Students] --> M[Flutter App]
+    T[Teachers] --> M
+    P[Parents] --> M
+    A[Administrators] --> W[React Web Dashboard]
+    M --> F[Firebase Authentication]
+    W --> F
+    M --> D[(Cloud Firestore)]
+    W --> D
+    M --> FS[Firebase Storage]
+    M --> AI[AI Services]
+    M --> V[Supabase Video Hosting]
+    W --> R[Analytics and Reports]
+    D --> R
+```
 
-* Increasing **teacher workload**
-* **Delayed and subjective assessments**
-* Limited **personalized learning paths**
-* Poor visibility into **student engagement & progress**
-* Fragmented tools for projects, assignments, and evaluation
-
-**Class Connect** addresses these challenges by offering a **single unified platform** for managing PBL, tracking progress, and enabling mastery-based learning at scale.
+The mobile app supports learning workflows, while the React dashboard provides administrative analytics. Firebase connects authentication, persistent data and file storage; AI services support learning and assessment activities.
 
 ---
 
-## Objectives
+## How It Works
 
-* Enable scalable **Project-Based Learning**
-* Provide **step-wise mini-project workflows**
-* Track **student engagement & completion status**
-* Reduce manual effort for educators
-* Support **adaptive and mastery-driven education**
+### Student Journey
 
----
+```mermaid
+flowchart LR
+    A[Login] --> B[Browse PBL] --> C[Select Mini-Project] --> D[Complete Steps] --> E[Submit Work] --> F[Track Progress]
+```
 
-## Key Features
+### Teacher Journey
 
-### Teacher Features
-
-* Create and manage classes with syllabus uploads
-* Design PBL collections with AI-generated content
-* Define mini-projects and structured step-by-step tasks
-* View students enrolled in each mini-project
-* Track step completion and submission status
-* Monitor real-time student progress via analytics dashboard
-* Generate quizzes and evaluate responses using AI
-* Track teacher workload and receive productivity insights
-
-### Student Features
-
-* Secure authentication via Firebase
-* Browse available mini-projects and select independently
-* Follow structured step-by-step tasks with multimedia support
-* Submit project work (links, files, images)
-* Track personal progress and completion status
-* Take quizzes with AI-powered feedback
-* Access chatbot assistance for learning support
-* Participate in community discussions and Q&A
-
-### Parent Features
-
-* View student attendance analytics
-* Monitor assignment and quiz performance
-* Access class and teacher information
-* Track overall academic progress
-
-### Admin Dashboard
-
-* **Overview Metrics**: Total classes, students, and teachers at-a-glance
-* **Class Size Distribution**: Visualize enrollment patterns
-* **Quiz Performance Charts**: Track class performance trends
-* **Weak Concepts Analysis**: Identify learning gaps across the institution
-* **Teacher Workload Analytics**: Monitor educator workload distribution
-* **Community Engagement**: Track student participation in discussions
-* **Attendance Insights**: Analyze attendance trends and patterns
+```mermaid
+flowchart TD
+    A[Create Class] --> B[Upload Syllabus] --> C[Generate PBL] --> D[Define Mini-Projects] --> E[Assign to Students] --> F[Track Engagement] --> G[Evaluate Submissions]
+```
 
 ---
 
 ## Technology Stack
 
-### Mobile Application (Flutter)
-
-| Category | Technology |
-|----------|------------|
-| **Framework** | Flutter (Dart) |
-| **State Management** | Flutter native (StreamBuilder, FutureBuilder) |
-| **UI/UX** | Material 3, custom dark theme |
-| **Backend** | Firebase Auth, Cloud Firestore, Firebase Storage |
-| **AI Services** | Google Generative AI (Gemini), Groq API |
-| **Media** | image_picker, file_picker, video_player |
-| **PDF** | syncfusion_flutter_pdf, pdf |
-| **Charts** | fl_chart |
-| **Notifications** | flutter_local_notifications |
-| **Other** | google_mlkit_text_recognition, share_plus |
-
-### Web Dashboard (React)
-
-| Category | Technology |
-|----------|------------|
-| **Framework** | React 19 + Vite |
-| **UI Library** | MUI (Material UI) 7 |
-| **Routing** | React Router DOM 7 |
-| **Charts** | Recharts |
-| **Language** | TypeScript |
-| **Styling** | Emotion (CSS-in-JS), Dark theme with glass-morphism |
-
-### Backend Services
-
-| Service | Technology | Use Case |
-|---------|------------|----------|
-| **Authentication** | Firebase Auth | Secure login with role-based access |
-| **Database** | Cloud Firestore | Real-time NoSQL database |
-| **Storage** | Firebase Storage | File uploads, assets |
-| **Video** | Supabase | Educational video hosting |
+| Layer | Technologies |
+| --- | --- |
+| Mobile Application | Flutter, Dart, Material 3 |
+| Web Dashboard | React 19, TypeScript, Vite 7 |
+| Web UI | Material UI 7, Emotion |
+| Routing | React Router 7 |
+| Authentication | Firebase Authentication |
+| Database | Cloud Firestore |
+| File Storage | Firebase Storage |
+| Video Hosting | Supabase |
+| AI Services | Groq; Google Generative AI (as described in project documentation) |
+| Analytics & Charts | Recharts, fl_chart |
+| Media & Documents | image_picker, file_picker, video_player, PDF tools |
+| Notifications | Flutter notification services |
 
 ---
 
 ## Project Structure
 
-```
-├── demo/                    # Flutter mobile application (cross-platform)
+```text
+ClassConnect/
+├── demo/                       # Flutter application
 │   ├── lib/
-│   │   ├── screens/         # UI screens by user role (student/teacher/parent)
-│   │   ├── services/        # Firebase, AI, and business logic services
-│   │   ├── theme/           # Custom Material 3 theme configuration
-│   │   └── widgets/         # Reusable UI components
-│   └── pubspec.yaml         # Flutter dependencies
-│
-└── dasboard-web/            # Admin analytics dashboard (React + Vite)
+│   │   ├── screens/            # Role-specific screens
+│   │   ├── services/           # Firebase, AI and application logic
+│   │   ├── theme/              # Material 3 styling
+│   │   └── widgets/            # Reusable UI components
+│   └── pubspec.yaml
+└── dasboard-web/               # React administration dashboard
     ├── src/
-    │   ├── pages/           # Dashboard pages (Overview, Classes, Teachers, Students, Parent)
-    │   ├── components/      # Charts, tables, and UI components
-    │   ├── services/        # Firebase analytics and data services
-    │   └── theme/           # MUI dark theme with glass-morphism styling
-    └── package.json         # npm dependencies
-```
-
----
-
-## Application Flow
-
-### Student Flow
-
-```mermaid
-flowchart TD
-    A[Login] --> B{Auth State}
-    B -->|Student| C[Student Home]
-    C --> D[Browse Classes/PBL]
-    D --> E[Select Mini-Project]
-    E --> F[Complete Steps]
-    F --> G[Submit Work]
-    G --> H[Track Progress]
-```
-
-### Teacher Flow
-
-```mermaid
-flowchart TD
-    A[Login] --> B{Auth State}
-    B -->|Teacher| C[Teacher Dashboard]
-    C --> D[Create Class]
-    D --> E[Upload Syllabus]
-    E --> F[Generate PBL]
-    F --> G[Define Projects]
-    G --> H[Assign to Students]
-    H --> I[Track Engagement]
-    I --> J[Evaluate Submissions]
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-* **Flutter SDK 3.19+** - [Installation Guide](https://docs.flutter.dev/get-started/install)
-* **Node.js 18+** - [Installation Guide](https://nodejs.org/)
-* **Firebase CLI** - `npm install -g firebase-tools`
-* **Google Cloud Account** - For Firebase services
-
-### Mobile App Setup
-
-```bash
-cd demo
-
-# Install dependencies
-flutter pub get
-
-# Configure environment variables
-cp .env.example .env
-# Add your API keys (see Environment Variables section)
-
-# Run on device/emulator
-flutter run
-
-# Build for platforms
-flutter build apk      # Android
-flutter build ios      # iOS
-flutter build web      # Web
-```
-
-### Web Dashboard Setup
-
-```bash
-cd dasboard-web
-
-# Install dependencies
-npm install
-
-# Configure Firebase
-# Edit src/firebase/firebase.ts and add your Firebase project credentials
-# (API key, Auth Domain, Project ID, etc.)
-
-# Development server
-npm run dev
-
-# Production build
-npm run build
-npm run preview
+    │   ├── pages/              # Role-specific dashboards
+    │   ├── components/         # Charts, tables and UI components
+    │   ├── services/           # Analytics and data services
+    │   └── theme/              # Material UI styling
+    └── package.json
 ```
 
 ---
 
 ## Configuration
 
-### Environment Variables (`.env`)
+### Flutter Environment
 
-#### Flutter Mobile App (`demo/.env`)
+Create `demo/.env`:
 
 ```env
-# Firebase Configuration
 GROQ_API_KEY=your_groq_api_key_here
-
-# AI Services
 GROQ_CHAT_API_KEY=your_groq_chat_key_here
-
-# Storage (optional)
 SUPABASE_URL=your_supabase_url
-SUPABASE_KEY=your_supabase_key
+SUPABASE_KEY=your_supabase_public_key
 ```
 
-#### Web Dashboard (`dasboard-web/src/firebase/firebase.ts`)
+Use development credentials only. An `.env` bundled as a Flutter asset is not a secret store. In production, proxy privileged AI requests through a trusted backend and never distribute service-role or private API keys in client builds.
 
-The web dashboard uses a direct configuration file. Edit `src/firebase/firebase.ts` to add your Firebase credentials:
+### Firebase Configuration
 
-```typescript
-const firebaseConfig = {
-  apiKey: "your_api_key",
-  authDomain: "your_project.firebaseapp.com",
-  projectId: "your_project_id",
-  storageBucket: "your_project.appspot.com",
-  messagingSenderId: "your_sender_id",
-  appId: "your_app_id",
-  measurementId: "your_measurement_id",
-};
-```
-
----
-
-## Security & Data Integrity
-
-* **Firebase Authentication** ensures verified users with role-based access
-* **Firestore security rules** enforce:
-  * Students can only modify their own selections and submissions
-  * Teachers can view and manage all enrolled students
-  * Parents have read-only access to their child's data
-* **One mini-project per student per PBL** (UID-based enforcement)
-* **API keys** are loaded from environment variables (never in source control)
+Set up Firebase Authentication, Cloud Firestore and Storage. Configure each Flutter target and update `dasboard-web/src/firebase/firebase.ts` with your project's Firebase client configuration. Enforce authorization through security rules and trusted server-side checks.
 
 ---
 
 ## Analytics & Insights
 
-The web dashboard provides comprehensive analytics:
-
 | Metric | Description |
-|--------|-------------|
-| **Overview Cards** | Total Classes, Students, Teachers |
-| **Class Size Chart** | Enrollment distribution across classes |
-| **Quiz Performance** | Class-wise quiz scores and trends |
-| **Weak Concepts** | AI-identified learning gaps by concept |
-| **Teacher Workload** | Task distribution and time estimates |
-| **Community Engagement** | Discussion activity and participation |
-| **Attendance Trends** | Daily/weekly attendance patterns |
+| --- | --- |
+| Overview | Total classes, students and teachers |
+| Enrollment | Class size distribution |
+| Quiz Performance | Class-wise scores and trends |
+| Weak Concepts | Concept-level learning gaps |
+| Teacher Workload | Task distribution and workload insights |
+| Community Engagement | Discussion activity and participation |
+| Attendance | Daily and weekly attendance patterns |
 
 ---
 
-## AI-Powered Features
+## Running Tests
 
-* **PBL Generation**: AI creates PBL projects from syllabus content
-* **Quiz Creation**: Generate quizzes with multiple question types
-* **Answer Evaluation**: AI-powered grading and feedback
-* **Concept Validation**: Verify understanding with interactive quizzes
-* **Chatbot Assistance**: 24/7 learning support for students
-* **Homework Help**: AI explanations for complex topics
+### Flutter
 
----
-
-## Testing
-
-### Flutter Tests
-
-```bash
-# Run unit tests
+```sh
+cd demo
+flutter analyze
 flutter test
-
-# Run with coverage
 flutter test --coverage
-
-# Widget tests
-flutter test test/widgets/
 ```
 
-### Web Dashboard Tests
+### Web Dashboard
 
-```bash
-# Run linter
+From the repository root:
+
+```sh
+cd dasboard-web
 npm run lint
-
-# Run tests (if configured)
-npm test
+npm run build
 ```
 
 ---
 
-## Build Commands
+## Build & Release
 
-### Flutter Mobile
+See [GitHub Releases](https://github.com/rishivejani15/ClassConnect/releases) for any published application builds.
 
-```bash
-# Development
-flutter run
+### Flutter Application
 
-# Release builds
+From `demo/`, after configuring target-specific dependencies and credentials:
+
+```sh
+# Android APK
 flutter build apk --release
+
+# Android App Bundle
+flutter build appbundle --release
+
+# Windows (on a configured Windows development machine)
+flutter build windows --release
+
+# iOS (on macOS with Xcode and signing configured)
 flutter build ios --release
+
+# Web (requires compatible plugins)
 flutter build web --release
 ```
 
-### React Web Dashboard
+Verify target compatibility and successful release builds before distributing binaries. For Windows, package the complete release output directory, not just the executable.
 
-```bash
-# Development
-npm run dev
+### React Dashboard
 
-# Production build
+From `dasboard-web/`:
+
+```sh
 npm run build
-
-# Preview production build
 npm run preview
 ```
+
+The production web build is generated in `dist/`.
+
+---
+
+## Privacy & Responsible AI
+
+Review deployed Firestore and Storage security rules before using real student records. AI-generated projects, quizzes, feedback and evaluations should be reviewed by educators. Do not treat AI-generated scores as the sole basis for high-stakes academic decisions.
 
 ---
 
 ## Roadmap
 
-* [ ] **Engagement Index** - Advanced student engagement scoring
-* [ ] **Mastery Scoring** - AI-based competency measurement
-* [ ] **Parent Portal** - Real-time parent access and notifications
-* [ ] **Offline Support** - Offline progress synchronization
-* [ ] **Advanced Analytics** - ML-powered predictive insights
-* [ ] **Multi-Language** - Localization for diverse classrooms
+- [ ] Advanced engagement index
+- [ ] Enhanced mastery and competency scoring
+- [ ] Expanded parent portal and notifications
+- [ ] Offline progress synchronization
+- [ ] Predictive learning analytics
+- [ ] Multi-language support
+
+---
+
+## Contributing
+
+Ideas, bug reports and improvements are welcome. Open an [issue](https://github.com/rishivejani15/ClassConnect/issues) to discuss changes, or fork the repository and submit a pull request.
 
 ---
 
 ## Team
 
-**Class Connect Team**
+**ClassConnect Team** — an initiative focused on adaptive learning, mastery and engagement.
 
-An initiative focused on adaptive learning, mastery, and engagement.
+See the [project contributors](https://github.com/rishivejani15/ClassConnect/graphs/contributors).
 
 ---
 
-## Resources
-
-* [Firebase Documentation](https://firebase.google.com/docs)
-* [Flutter Documentation](https://docs.flutter.dev)
-* [React Router](https://reactrouter.com)
-* [Recharts](https://recharts.org)
+<p align="center"><strong>ClassConnect — Beyond grades. Towards mastery.</strong></p>
